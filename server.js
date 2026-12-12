@@ -14,7 +14,7 @@ const httpServer = http.createServer((req, res) => {
     res.end(data);
   });
 });
-const wss = new WebSocketServer({ server: httpServer, maxPayload: 1024 });
+const wss = new WebSocketServer({ server: httpServer, maxPayload: 16384 });
 const lobbies = new Map(); // lobbyId -> Set<ws>
 
 const num = v => (Number.isFinite(+v) ? +v : 0);
@@ -34,7 +34,7 @@ function leave(ws) {
   }
   ws.p = null;
 }
-const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, ry: p.ry, g: p.g });
+const pub = p => ({ id: p.id, n: p.n, c: p.c, x: p.x, z: p.z, ry: p.ry, g: p.g, a: p.a, y: p.y, e: p.e });
 let nextId = 1;
 
 wss.on('connection', ws => {
@@ -49,7 +49,8 @@ wss.on('connection', ws => {
       let L = lobbies.get(lobby);
       if (!L) { L = new Set(); lobbies.set(lobby, L); }
       if (L.size >= MAX_PER_LOBBY) return send(ws, { t: 'full' });
-      ws.p = { id: String(nextId++), lobby, n: clip(m.n), c: num(m.c), x: 0, z: 0, ry: 0, g: false };
+      ws.p = { id: String(nextId++), lobby, n: clip(m.n), c: num(m.c), x: 0, z: 0, ry: 0, g: false, a: 0, y: 0, e: 0 };
+      send(ws, { t: 'me', id: ws.p.id });
       send(ws, { t: 'list', peers: [...L].map(w => pub(w.p)) });
       L.add(ws);
       for (const w of others(ws)) send(w, { t: 's', ...pub(ws.p) });
@@ -57,8 +58,27 @@ wss.on('connection', ws => {
       const now = Date.now();
       if (now - ws.last < 40) return; // limit ~25 msg/s
       ws.last = now;
-      Object.assign(ws.p, { x: num(m.x), z: num(m.z), ry: num(m.ry), n: clip(m.n), c: num(m.c), g: !!m.g });
+      Object.assign(ws.p, { x: num(m.x), z: num(m.z), ry: num(m.ry), n: clip(m.n), c: num(m.c), g: !!m.g, a: num(m.a) | 0, y: Math.max(0, Math.min(5, num(m.y))), e: Math.max(0, Math.min(9, num(m.e) | 0)) });
       for (const w of others(ws)) send(w, { t: 's', ...pub(ws.p) });
+    } else if (m.t === 'chat' && ws.p) {
+      const now = Date.now();
+      if (now - (ws.lastChat || 0) < 400) return;
+      ws.lastChat = now;
+      const text = String(m.text || '').replace(/[\x00-\x1f]/g, '').trim().slice(0, 120);
+      if (!text) return;
+      const msg = { t: 'chat', id: ws.p.id, n: ws.p.n, c: ws.p.c, text };
+      for (const w of lobbies.get(ws.p.lobby) || []) send(w, msg);
+    } else if (m.t === 'stk' && ws.p) {
+      const now = Date.now();
+      if (now - (ws.lastStk || 0) < 800) return;
+      ws.lastStk = now;
+      const sticker = String(m.s || '').slice(0, 8);
+      if (!sticker) return;
+      const msg = { t: 'stk', id: ws.p.id, n: ws.p.n, c: ws.p.c, s: sticker };
+      for (const w of lobbies.get(ws.p.lobby) || []) send(w, msg);
+    } else if (m.t === 'sig' && ws.p) {
+      const to = String(m.to || '');
+      for (const w of others(ws)) if (w.p && w.p.id === to) send(w, { t: 'sig', from: ws.p.id, data: m.data });
     }
   });
   ws.on('close', () => leave(ws));
