@@ -2,8 +2,7 @@
 <html lang="km">
 <head>
 <meta charset="utf-8">
-<title>ព្រៃបីវិមាត្រ – Forest Walk 3D</title>
-<meta name="claude:search" content="A 3D multiplayer forest walking game. Enter a name and a lobby ID, then walk around a shared procedural forest with friends who join the same lobby. Looks like a low-poly nature walk, similar to a simple online walking simulator. It has a home screen with settings and a lobby list showing who is present.">
+<title>Forest Walk 3D</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>@charset "UTF-8";/*!
  * Bootstrap  v5.3.3 (https://getbootstrap.com/)
@@ -13,165 +12,225 @@
 </style>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-html,body{height:100%;margin:0;overflow:hidden;background:#0b1a10;color:#e8f3e8;font-family:"Noto Sans Khmer",system-ui,sans-serif;touch-action:none}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b1a10;color:#e8f3e8;font-family:"Noto Sans Khmer","Noto Sans SC","Noto Sans Thai",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #game{position:fixed;inset:0;display:block;width:100%;height:100%}
-#lobby{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#1d4a2a,#07110a);z-index:5;padding:16px}
-#lobby .card{max-width:380px;width:100%;background:#12281a;border:1px solid #2f6b44;color:#e8f3e8}
-#hud{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:4;display:none}
-#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);text-align:center;font-size:.8rem;opacity:.8;z-index:4;pointer-events:none;display:none}
-#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff8;z-index:3;display:none}
-#room,#settings{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:5;padding:16px;background:radial-gradient(circle at 50% 30%,#1d4a2a,#07110a)}
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:5;padding:16px;background:radial-gradient(circle at 50% 30%,#1d4a2a,#07110a);overflow:auto}
+.screen .card{max-width:400px;width:100%;background:#12281a;border:1px solid #2f6b44;color:#e8f3e8}
 #settings{z-index:10;background:#000b}
-#room .card,#settings .card{max-width:380px;width:100%;background:#12281a;border:1px solid #2f6b44;color:#e8f3e8}
 .dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid #fff6}
 .sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;padding:0}
 .sw.on{border-color:#fff}
+#hud{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:4;display:none;flex-direction:column;gap:4px;align-items:flex-start}
+#topR{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:4;display:none;flex-direction:column;gap:4px;align-items:flex-end}
 #hpWrap{background:#000a;border-radius:8px;padding:6px 10px;min-width:200px}
 #hpWrap ul{margin:0}
-#chatBar{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:min(420px,calc(100% - 24px));z-index:4;display:none}
-#chatLog{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);width:min(420px,calc(100% - 24px));z-index:4;display:none;pointer-events:none;margin:0;padding:0;font-size:.9rem;text-shadow:0 1px 3px #000}
-#chatLog li{background:#0007;border-radius:6px;padding:2px 8px;margin-top:3px;width:fit-content;max-width:100%;word-break:break-word}
-#chatLog .big{font-size:2rem;line-height:1.2}
-#stkPanel{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);z-index:6;background:#000c;border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-#emoPanel{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);z-index:6;background:#000c;border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff8;z-index:3;display:none}
+#veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:3}
+#toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);background:#000a;padding:6px 14px;border-radius:20px;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;font-size:.95rem;white-space:nowrap}
+#hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:none;gap:4px;z-index:4}
+.slot{width:min(46px,10.5vw);height:min(46px,10.5vw);border-radius:8px;background:#000a;border:2px solid #fff3;color:#fff;font-size:1.25rem;position:relative;display:flex;align-items:center;justify-content:center;padding:0}
+.slot.on{border-color:#ffd54a;background:#2c4a1f}
+.slot small{position:absolute;left:3px;top:0;font-size:.6rem;opacity:.8}
+#buildMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 66px);display:none;gap:6px;z-index:4;background:#000b;padding:6px;border-radius:10px;align-items:center}
+#buildMenu button{font-size:.85rem}
+#emoPanel{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 100px);z-index:6;background:#000d;border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 #emoPanel button{background:#1d4a2a;color:#fff;border:1px solid #2f6b44;border-radius:8px;padding:4px 10px;font-size:.9rem;text-align:left}
-#stkPanel button{font-size:1.7rem;background:none;border:0;padding:2px 6px;cursor:pointer}
+#chatBtn{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:46px;height:46px;border-radius:50%;border:2px solid #fff3;background:#000a;color:#fff;font-size:1.3rem;z-index:4;display:none;align-items:center;justify-content:center;padding:0}
+#chatBadge{position:absolute;top:-4px;right:-4px;font-size:.65rem}
+#chatPanel{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);width:min(340px,calc(100% - 24px));max-height:55vh;display:none;flex-direction:column;background:#0d1d12f2;border:1px solid #2f6b44;border-radius:12px;z-index:7;padding:8px;user-select:text;-webkit-user-select:text}
+#chatLog{overflow:auto;flex:1;min-height:60px;max-height:32vh;list-style:none;margin:0 0 6px;padding:0;font-size:.85rem}
+#chatLog li{padding:1px 2px;word-break:break-word}
+#chatLog .big{font-size:1.4rem;line-height:1.2}
+#stkPanel{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-bottom:6px}
+#stkPanel button{font-size:1.4rem;background:none;border:0;padding:2px}
+#actBtn{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:62px;height:62px;border-radius:50%;border:2px solid #fff4;background:#7a1f1fcc;color:#fff;font-size:1.6rem;z-index:4;display:none;align-items:center;justify-content:center;padding:0}
+#jumpBtn{position:fixed;right:84px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:44px;height:44px;border-radius:50%;border:2px solid #fff3;background:#000a;color:#fff;font-size:1.1rem;z-index:4;display:none;align-items:center;justify-content:center;padding:0}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);text-align:center;font-size:.75rem;opacity:.85;z-index:3;pointer-events:none;display:none;text-shadow:0 1px 3px #000;padding:0 10px}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="cross"></div>
-<div id="hud" class="d-flex flex-column gap-1">
-  <span class="badge text-bg-success fs-6">🌲 Lobby: <b id="hLobby"></b></span>
-  <span class="badge text-bg-dark" id="hCount" style="cursor:pointer">👥 1 ▾</span>
-  <button id="btnCopy" class="btn btn-sm btn-outline-light">ចម្លងតំណ</button>
-  <div class="d-flex flex-wrap gap-1" style="max-width:230px"><button id="btnBack" class="btn btn-sm btn-outline-light">🏠 Lobby</button><button id="btnSet3" class="btn btn-sm btn-outline-light">⚙</button><button id="btnCam" class="btn btn-sm btn-outline-light">👁</button><button id="btnEmo" class="btn btn-sm btn-outline-light">🙌</button><button id="btnJump" class="btn btn-sm btn-outline-light">⤒</button><button id="btnMic" class="btn btn-sm btn-outline-light">🎤</button></div>
-  <div id="hpWrap" class="d-none"><ul id="hplist" class="list-unstyled small"></ul></div>
-</div>
-<ul id="chatLog" class="list-unstyled"></ul>
-<div id="stkPanel" class="d-none"></div>
-<div id="emoPanel" class="d-none"></div>
-<div id="chatBar" class="input-group">
-  <button id="btnStk" class="btn btn-outline-light" type="button">😀</button>
-  <input id="chatIn" class="form-control" maxlength="120" placeholder="សរសេរសារ... (Enter)" autocomplete="off">
-  <button id="btnSend" class="btn btn-success" type="button">➤</button>
-</div>
-<div id="hint">WASD / ព្រួញ = ដើរ · អូសកណ្ដុរ = មើលជុំវិញ · Shift = រត់ · Enter = ជជែក · Space = លោត · 1-6 = កាយវិការ · V = មើលខ្លួនឯង · ទូរស័ព្ទ៖ ឆ្វេង=ដើរ, ស្ដាំ=មើល</div>
+<div id="cross"></div><div id="veil"></div><div id="toast"></div>
 
-<div id="lobby">
-  <div class="card shadow-lg">
-    <div class="card-body p-4">
-      <h1 class="h3 mb-1">🌲 ដើរព្រៃ 3D</h1>
-      <p class="text-secondary small">វាយ Lobby ID តែមួយដូចគ្នា ដើម្បីជួបមិត្តក្នុងព្រៃតែមួយ។</p>
-      <label class="form-label" for="inName">ឈ្មោះរបស់អ្នក</label>
-      <input id="inName" class="form-control mb-3" maxlength="12" placeholder="ឧ. សុខា">
-      <label class="form-label" for="inLobby">Lobby ID (បញ្ចូលដើម្បីចូល ឬចុចបង្កើតថ្មីខាងក្រោម)</label>
-      <div class="input-group mb-3">
-        <input id="inLobby" class="form-control" maxlength="24" placeholder="ឧ. angkor-123">
-        <button id="btnRand" class="btn btn-outline-light" type="button">🎲</button>
-      </div>
-      <label class="form-label">ពណ៌តួអង្គ</label><div id="sw" class="d-flex gap-2 flex-wrap mb-3"></div>
-      <button id="btnCreate" class="btn btn-success w-100 btn-lg mb-2">✨ បង្កើត Lobby ថ្មី</button>
-      <button id="btnJoin" class="btn btn-outline-success w-100 mb-2">🔑 ចូលតាម Lobby ID ខាងលើ</button>
-      <button id="btnSet1" class="btn btn-outline-light w-100">⚙ ការកំណត់</button>
-      <div id="msg" class="small mt-3 text-warning"></div>
-    </div>
+<div id="hud">
+  <span class="badge text-bg-success fs-6">🌲 <b id="hLobby"></b></span>
+  <span class="badge text-bg-dark" id="hCount" style="cursor:pointer">👥 1 ▾</span>
+  <div id="hpWrap" class="d-none"><ul id="hplist" class="list-unstyled small"></ul></div>
+  <div class="d-flex flex-wrap gap-1" style="max-width:230px">
+    <button id="btnBack" class="btn btn-sm btn-outline-light">🏠</button>
+    <button id="btnCopy" class="btn btn-sm btn-outline-light">📋</button>
+    <button id="btnSet3" class="btn btn-sm btn-outline-light">⚙</button>
+    <button id="btnCam" class="btn btn-sm btn-outline-light">👁</button>
+    <button id="btnMic" class="btn btn-sm btn-outline-light">🎤</button>
+    <button id="btnEmo" class="btn btn-sm btn-outline-light">🙌</button>
   </div>
 </div>
+<div id="topR">
+  <span id="clock" class="badge text-bg-dark fs-6"></span>
+  <span id="woodB" class="badge text-bg-warning fs-6"></span>
+  <span id="sleepInfo" class="badge text-bg-info d-none"></span>
+  <button id="btnSleep" class="btn btn-sm btn-primary d-none" data-i="sleep"></button>
+</div>
+<div id="emoPanel" class="d-none"></div>
+<div id="buildMenu"></div>
+<div id="hotbar"></div>
+<button id="chatBtn">💬<span id="chatBadge" class="badge rounded-pill text-bg-danger d-none">0</span></button>
+<div id="chatPanel">
+  <div class="d-flex justify-content-between align-items-center mb-1"><b data-i="chatTitle"></b><button id="btnChatX" class="btn btn-sm btn-outline-light py-0">✕</button></div>
+  <ul id="chatLog"></ul>
+  <div id="stkPanel" class="d-none"></div>
+  <div class="input-group input-group-sm">
+    <button id="btnStk" class="btn btn-outline-light" type="button">😀</button>
+    <input id="chatIn" class="form-control" maxlength="120" data-ph="chatPh" autocomplete="off">
+    <button id="btnSend" class="btn btn-success" type="button">➤</button>
+  </div>
+</div>
+<button id="actBtn">⚔</button><button id="jumpBtn">⤒</button>
+<div id="hint"></div>
 
-<div id="room">
+<div id="lobby" class="screen">
   <div class="card shadow-lg"><div class="card-body p-4">
-    <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h4 m-0">🌲 Lobby: <b id="rLobby"></b></h2><span class="badge text-bg-success fs-6">👥 <span id="rCount">1</span></span></div>
-    <p class="small text-secondary">ចែករំលែក Lobby ID ឬតំណ ដើម្បីអញ្ជើញមិត្ត។ អ្នកដែលនៅក្នុង lobby បង្ហាញខាងក្រោម។</p>
+    <div class="d-flex justify-content-between align-items-start mb-1">
+      <h1 class="h3 m-0">🌲 <span data-i="title"></span></h1>
+      <select id="lang" class="form-select form-select-sm" style="width:auto"></select>
+    </div>
+    <p class="text-secondary small" data-i="intro"></p>
+    <label class="form-label" for="inName" data-i="name"></label>
+    <input id="inName" class="form-control mb-3" maxlength="12">
+    <label class="form-label" for="inLobby" data-i="lobbyId"></label>
+    <input id="inLobby" class="form-control mb-3" maxlength="24" placeholder="angkor-123">
+    <label class="form-label" data-i="color"></label><div id="sw" class="d-flex gap-2 flex-wrap mb-3"></div>
+    <button id="btnCreate" class="btn btn-success w-100 btn-lg mb-2" data-i="create"></button>
+    <button id="btnJoin" class="btn btn-outline-success w-100 mb-2" data-i="join"></button>
+    <button id="btnSet1" class="btn btn-outline-light w-100" data-i="settings"></button>
+    <div id="msg" class="small mt-3 text-warning"></div>
+  </div></div>
+</div>
+
+<div id="room" class="screen">
+  <div class="card shadow-lg"><div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h4 m-0">🌲 <b id="rLobby"></b></h2><span class="badge text-bg-success fs-6">👥 <span id="rCount">1</span></span></div>
+    <p class="small text-secondary" data-i="roomHint"></p>
     <ul id="plist" class="list-unstyled mb-3"></ul>
     <div id="rNote" class="small text-warning mb-2"></div>
-    <button id="btnEnter" class="btn btn-success w-100 btn-lg mb-2">ចូលព្រៃ ▶</button>
-    <div class="d-flex gap-2"><button id="btnCopyId" class="btn btn-outline-light flex-fill">🆔 ID</button><button id="btnCopy2" class="btn btn-outline-light flex-fill">📋 តំណ</button><button id="btnSet2" class="btn btn-outline-light flex-fill">⚙</button><button id="btnLeave" class="btn btn-outline-danger flex-fill">ចាកចេញ</button></div>
+    <button id="btnEnter" class="btn btn-success w-100 btn-lg mb-2" data-i="enter"></button>
+    <div class="d-flex gap-2">
+      <button id="btnCopyId" class="btn btn-outline-light flex-fill" data-i="copyId"></button>
+      <button id="btnCopy2" class="btn btn-outline-light flex-fill" data-i="copyLink"></button>
+      <button id="btnSet2" class="btn btn-outline-light flex-fill">⚙</button>
+      <button id="btnLeave" class="btn btn-outline-danger flex-fill" data-i="leave"></button>
+    </div>
   </div></div>
 </div>
-<div id="settings">
+
+<div id="settings" class="screen">
   <div class="card shadow-lg"><div class="card-body p-4">
-    <h2 class="h5 mb-3">⚙ ការកំណត់</h2>
-    <label class="form-label" for="sSens">ល្បឿនមើលជុំវិញ</label><input id="sSens" type="range" class="form-range" min="0.4" max="2.5" step="0.1">
-    <label class="form-label" for="sFov">វិសាលភាពមើល (FOV)</label><input id="sFov" type="range" class="form-range" min="50" max="100" step="1">
-    <label class="form-label" for="sDist">ចម្ងាយមើលឃើញ</label><input id="sDist" type="range" class="form-range" min="30" max="150" step="5">
-    <button id="btnSetClose" class="btn btn-success w-100 mt-2">រួចរាល់</button>
+    <h2 class="h5 mb-3">⚙ <span data-i="settings"></span></h2>
+    <label class="form-label" for="lang2" data-i="lang"></label><select id="lang2" class="form-select mb-2"></select>
+    <label class="form-label" for="sSens" data-i="sens"></label><input id="sSens" type="range" class="form-range" min="0.4" max="2.5" step="0.1">
+    <label class="form-label" for="sFov" data-i="fov"></label><input id="sFov" type="range" class="form-range" min="50" max="100" step="1">
+    <label class="form-label" for="sDist" data-i="dist"></label><input id="sDist" type="range" class="form-range" min="30" max="150" step="5">
+    <button id="btnSetClose" class="btn btn-success w-100 mt-2" data-i="done"></button>
   </div></div>
 </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-const clean=s=>(s||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24);
+
+// ================= i18n =================
+const I18N={
+km:{title:'ដើរព្រៃ 3D',intro:'វាយ Lobby ID តែមួយដូចគ្នា ដើម្បីជួបមិត្តក្នុងព្រៃតែមួយ។',name:'ឈ្មោះរបស់អ្នក',lobbyId:'Lobby ID',color:'ពណ៌តួអង្គ',create:'✨ បង្កើត Lobby ថ្មី',join:'🔑 ចូលតាម Lobby ID',settings:'ការកំណត់',enter:'ចូលព្រៃ ▶',leave:'ចាកចេញ',copyLink:'📋 តំណ',copyId:'🆔 ID',copied:'✓ បានចម្លង',inForest:'ក្នុងព្រៃ',inLobby:'ក្នុង lobby',you:'អ្នក',roomHint:'ចែករំលែក Lobby ID ឬតំណនេះ ដើម្បីអញ្ជើញមិត្ត។',sens:'ល្បឿនមើលជុំវិញ',fov:'វិសាលភាពមើល (FOV)',dist:'ចម្ងាយមើលឃើញ',lang:'ភាសា',done:'រួចរាល់',chatPh:'សរសេរសារ...',chatTitle:'សារ',hint:'WASD ដើរ · Shift រត់ · Space លោត · F/ចុច វាយ · 1-8 ឧបករណ៍ · G កាយវិការ · Enter ជជែក · V កាមេរ៉ា · Z ដេក',micFail:'មិនអាចបើកមីក្រូ (ត្រូវការ https និងអនុញ្ញាត)',full:'Lobby ពេញហើយ',retry:'ការតភ្ជាប់ដាច់ កំពុងព្យាយាមម្ដងទៀត...',serverFail:'មិនអាចតភ្ជាប់ server',needWood:'ត្រូវការឈើ៖',needAxe:'ត្រូវការពូថៅដើម្បីកាប់ដើមឈើ',built:'សាងសង់រួច!',sleep:'😴 ដេក',nightOnly:'ដេកបានតែពេលយប់',sleepers:'កំពុងដេក',wake:'អរុណសួស្តី! ☀',rotate:'បង្វិល',place:'ដាក់',bCabin:'ផ្ទះ',bWall:'ជញ្ជាំង',bFloor:'កម្រាល',needLobby:'សូមបញ្ចូល Lobby ID (a-z, 0-9, -)',
+ it:['ដៃទទេ','ដាវ','កាំបិត','ពូថៅ','លំពែង','ឧបករណ៍បង្កាត់ភ្លើង','ពិល','ញញួរ'],em:['ស្វាគមន៍','រាំ','ទះដៃ','ហ៊ោ','អង្គុយ','ឱនគោរព']},
+en:{title:'Forest Walk 3D',intro:'Enter the same Lobby ID to meet your friends in the same forest.',name:'Your name',lobbyId:'Lobby ID',color:'Character color',create:'✨ Create new lobby',join:'🔑 Join with Lobby ID',settings:'Settings',enter:'Enter forest ▶',leave:'Leave',copyLink:'📋 Link',copyId:'🆔 ID',copied:'✓ Copied',inForest:'In forest',inLobby:'In lobby',you:'you',roomHint:'Share the Lobby ID or this link to invite friends.',sens:'Look sensitivity',fov:'Field of view',dist:'View distance',lang:'Language',done:'Done',chatPh:'Write a message...',chatTitle:'Messages',hint:'WASD move · Shift run · Space jump · F/click attack · 1-8 items · G emotes · Enter chat · V camera · Z sleep',micFail:'Cannot use the microphone (needs https and permission)',full:'Lobby is full',retry:'Connection lost, retrying...',serverFail:'Cannot connect to server',needWood:'Need wood:',needAxe:'You need an axe to chop trees',built:'Built!',sleep:'😴 Sleep',nightOnly:'You can only sleep at night',sleepers:'Sleeping',wake:'Good morning! ☀',rotate:'Rotate',place:'Place',bCabin:'Cabin',bWall:'Wall',bFloor:'Floor',needLobby:'Please enter a Lobby ID (a-z, 0-9, -)',
+ it:['Hands','Sword','Knife','Axe','Spear','Fire starter','Torch','Hammer'],em:['Wave','Dance','Clap','Cheer','Sit','Bow']},
+zh:{title:'森林漫步 3D',intro:'输入相同的大厅 ID，就能在同一片森林里和朋友相见。',name:'你的名字',lobbyId:'大厅 ID',color:'角色颜色',create:'✨ 创建新大厅',join:'🔑 通过大厅 ID 加入',settings:'设置',enter:'进入森林 ▶',leave:'离开',copyLink:'📋 链接',copyId:'🆔 ID',copied:'✓ 已复制',inForest:'在森林中',inLobby:'在大厅',you:'你',roomHint:'分享大厅 ID 或此链接来邀请朋友。',sens:'视角灵敏度',fov:'视野 (FOV)',dist:'可视距离',lang:'语言',done:'完成',chatPh:'输入消息...',chatTitle:'消息',hint:'WASD 移动 · Shift 奔跑 · 空格 跳跃 · F/点击 攻击 · 1-8 物品 · G 动作 · Enter 聊天 · V 视角 · Z 睡觉',micFail:'无法使用麦克风（需要 https 和授权）',full:'大厅已满',retry:'连接中断，正在重试...',serverFail:'无法连接服务器',needWood:'需要木头：',needAxe:'需要斧头才能砍树',built:'建造完成！',sleep:'😴 睡觉',nightOnly:'只能在夜晚睡觉',sleepers:'正在睡觉',wake:'早安！☀',rotate:'旋转',place:'放置',bCabin:'小屋',bWall:'墙',bFloor:'地板',needLobby:'请输入大厅 ID（a-z、0-9、-）',
+ it:['空手','剑','小刀','斧头','长矛','打火器','火把','锤子'],em:['挥手','跳舞','鼓掌','欢呼','坐下','鞠躬']},
+th:{title:'เดินป่า 3D',intro:'ใส่ Lobby ID เดียวกันเพื่อพบเพื่อนในป่าเดียวกัน',name:'ชื่อของคุณ',lobbyId:'Lobby ID',color:'สีตัวละคร',create:'✨ สร้างล็อบบี้ใหม่',join:'🔑 เข้าร่วมด้วย Lobby ID',settings:'ตั้งค่า',enter:'เข้าป่า ▶',leave:'ออก',copyLink:'📋 ลิงก์',copyId:'🆔 ID',copied:'✓ คัดลอกแล้ว',inForest:'อยู่ในป่า',inLobby:'อยู่ในล็อบบี้',you:'คุณ',roomHint:'แชร์ Lobby ID หรือลิงก์นี้เพื่อเชิญเพื่อน',sens:'ความไวการมอง',fov:'มุมมอง (FOV)',dist:'ระยะการมองเห็น',lang:'ภาษา',done:'เสร็จ',chatPh:'พิมพ์ข้อความ...',chatTitle:'ข้อความ',hint:'WASD เดิน · Shift วิ่ง · Space กระโดด · F/คลิก โจมตี · 1-8 ไอเทม · G ท่าทาง · Enter แชท · V กล้อง · Z นอน',micFail:'ใช้ไมโครโฟนไม่ได้ (ต้องใช้ https และอนุญาต)',full:'ล็อบบี้เต็มแล้ว',retry:'การเชื่อมต่อหลุด กำลังลองใหม่...',serverFail:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้',needWood:'ต้องใช้ไม้:',needAxe:'ต้องมีขวานจึงจะตัดต้นไม้ได้',built:'สร้างเสร็จ!',sleep:'😴 นอน',nightOnly:'นอนได้เฉพาะตอนกลางคืน',sleepers:'กำลังนอน',wake:'อรุณสวัสดิ์! ☀',rotate:'หมุน',place:'วาง',bCabin:'กระท่อม',bWall:'กำแพง',bFloor:'พื้น',needLobby:'กรุณาใส่ Lobby ID (a-z, 0-9, -)',
+ it:['มือเปล่า','ดาบ','มีด','ขวาน','หอก','ที่จุดไฟ','ไต้','ค้อน'],em:['โบกมือ','เต้น','ปรบมือ','เฮ','นั่ง','โค้งคำนับ']},
+vi:{title:'Dạo rừng 3D',intro:'Nhập cùng một Lobby ID để gặp bạn bè trong cùng một khu rừng.',name:'Tên của bạn',lobbyId:'Lobby ID',color:'Màu nhân vật',create:'✨ Tạo sảnh mới',join:'🔑 Vào bằng Lobby ID',settings:'Cài đặt',enter:'Vào rừng ▶',leave:'Rời',copyLink:'📋 Liên kết',copyId:'🆔 ID',copied:'✓ Đã chép',inForest:'Trong rừng',inLobby:'Trong sảnh',you:'bạn',roomHint:'Chia sẻ Lobby ID hoặc liên kết này để mời bạn bè.',sens:'Độ nhạy nhìn',fov:'Góc nhìn (FOV)',dist:'Tầm nhìn xa',lang:'Ngôn ngữ',done:'Xong',chatPh:'Nhập tin nhắn...',chatTitle:'Tin nhắn',hint:'WASD di chuyển · Shift chạy · Space nhảy · F/nhấp tấn công · 1-8 vật phẩm · G cử chỉ · Enter trò chuyện · V camera · Z ngủ',micFail:'Không dùng được micro (cần https và cấp quyền)',full:'Sảnh đã đầy',retry:'Mất kết nối, đang thử lại...',serverFail:'Không kết nối được máy chủ',needWood:'Cần gỗ:',needAxe:'Cần có rìu để chặt cây',built:'Đã xây xong!',sleep:'😴 Ngủ',nightOnly:'Chỉ ngủ được vào ban đêm',sleepers:'Đang ngủ',wake:'Chào buổi sáng! ☀',rotate:'Xoay',place:'Đặt',bCabin:'Nhà gỗ',bWall:'Tường',bFloor:'Sàn',needLobby:'Vui lòng nhập Lobby ID (a-z, 0-9, -)',
+ it:['Tay không','Kiếm','Dao','Rìu','Giáo','Đồ đánh lửa','Đuốc','Búa'],em:['Vẫy tay','Nhảy múa','Vỗ tay','Hò reo','Ngồi','Cúi chào']}
+};
+const LANGS=[['km','ខ្មែរ'],['en','English'],['zh','中文'],['th','ไทย'],['vi','Tiếng Việt']];
 const COLORS=[0xe74c3c,0x3498db,0xf1c40f,0x9b59b6,0xe67e22,0x1abc9c,0xff6fa5,0xecf0f1];
-const rid=()=>Math.random().toString(36).slice(2,8);
-$('inLobby').value=clean(location.hash.slice(1));
-$('btnRand').onclick=()=>{$('inLobby').value='forest-'+rid()};
-let cfg={name:'',color:COLORS[Math.floor(Math.random()*COLORS.length)],sens:1,fov:70,dist:90,a:Math.floor(Math.random()*5)*10+Math.floor(Math.random()*6)};
+let cfg={name:'',color:COLORS[Math.floor(Math.random()*COLORS.length)],sens:1,fov:70,dist:90,a:Math.floor(Math.random()*5)*10+Math.floor(Math.random()*6),lang:'km'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('forest-cfg')||'{}'))}catch(e){}
 if(!COLORS.includes(cfg.color))cfg.color=COLORS[0];
-cfg.sens=+cfg.sens||1;cfg.fov=+cfg.fov||70;cfg.dist=+cfg.dist||90;
-function saveCfg(){cfg.name=$('inName').value.trim();try{localStorage.setItem('forest-cfg',JSON.stringify(cfg))}catch(e){}}
-$('inName').value=String(cfg.name||'').slice(0,12);
-let playing=false,loopStarted=false,sceneLobby='',lastPeers=[];
-{const sw=$('sw');COLORS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='sw'+(c===cfg.color?' on':'');b.style.background='#'+c.toString(16).padStart(6,'0');b.onclick=()=>{cfg.color=c;[...sw.children].forEach(x=>x.classList.toggle('on',x===b));saveCfg()};sw.append(b)})}
-for(const [id,k] of [['sSens','sens'],['sFov','fov'],['sDist','dist']])$(id).oninput=e=>{cfg[k]=+e.target.value;applyCfg();saveCfg()};
-$('btnSet1').onclick=$('btnSet2').onclick=$('btnSet3').onclick=openSet;$('btnSetClose').onclick=closeSet;
-$('btnEnter').onclick=enterForest;$('btnLeave').onclick=leaveLobby;$('btnBack').onclick=backToRoom;
-$('btnCopy2').onclick=()=>$('btnCopy').click();
-$('btnCreate').onclick=()=>{$('inLobby').value='forest-'+rid();start()};
-$('btnCopyId').onclick=async()=>{const b=$('btnCopyId');try{await navigator.clipboard.writeText(lobby);b.textContent='✓'}catch(e){b.textContent=lobby}setTimeout(()=>b.textContent='🆔 ID',1800)};
-$('hCount').onclick=()=>$('hpWrap').classList.toggle('d-none'); 
+cfg.sens=+cfg.sens||1;cfg.fov=+cfg.fov||70;cfg.dist=+cfg.dist||90;cfg.a=cfg.a|0;
+if(!I18N[cfg.lang])cfg.lang='km';
+let lang=cfg.lang;
+const T=k=>{const v=(I18N[lang]||{})[k];return v!==undefined?v:(I18N.en[k]!==undefined?I18N.en[k]:k)};
+function saveCfg(){cfg.name=$('inName').value.trim();cfg.lang=lang;try{localStorage.setItem('forest-cfg',JSON.stringify(cfg))}catch(e){}}
 
-let renderer,scene,camera,room=null,lobby='',myName='',myColor=0,trees=[];
-const me={x:0,z:0,yaw:0,pitch:0,y:0,vy:0,emote:0};
-const keys={},others=new Map();
+// ================= state =================
+const clean=s=>(s||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24);
+const rid=()=>Math.random().toString(36).slice(2,8);
+const ITEM_ICONS=['✋','🗡️','🔪','🪓','🔱','🔥','🔦','🔨'];
+const EMO_ICONS=['👋','💃','👏','🙌','🧘','🙇'];
+const STICKERS=['😀','😂','😍','😎','😭','😡','👍','👏','🙏','❤️','🔥','🎉','😴','🤔','👋','🌲','🐒','🦋','🥭','🍜'];
+const COST={cabin:20,wall:4,floor:4,fire:2};
+const SW_DUR=[.3,.45,.28,.55,.5,.3,.45,.45];
+let renderer,scene,camera,ws=null,myId='',lobby='',myName='',myColor=0;
+let playing=false,loopStarted=false,sceneLobby='',lastPeers=[],peersMap=new Map(),retry=0,closing=false;
+const me={x:0,z:0,yaw:0,pitch:0,y:0,vy:0,emote:0,held:0,swing:0};
+const inv={wood:0};
+const keys={},others=new Map(),pcs={};
 let joy={id:null,sx:0,sy:0,dx:0,dy:0},look={id:null,lx:0,ly:0};
+let trees=[],structs=[],colliders=[],falling=[],wobble=new Map(),forest=null,lightPool=[],vm=null,vmSw=-1;
+let meAv=null,third=false,micStream=null,swingLock=0,buildSel='cabin',buildRot=0,ghost=null,ghostKind='';
+let sunM,moonM,stars,hemi,sunL,moonL,curDayF=1,chatOpen=false,unread=0,lastClock='',nightNow=false;
+const worldData={felled:new Set(),structs:new Map()};
+const world={t:100,at:performance.now(),day:1200,night:300};
+const worldT=()=>(world.t+(performance.now()-world.at)/1000)%(world.day+world.night);
 
-$('btnJoin').onclick=start;
-$('inLobby').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
-
+// ================= helpers =================
 function rng(seedStr){let h=1779033703^seedStr.length;for(let i=0;i<seedStr.length;i++){h=Math.imul(h^seedStr.charCodeAt(i),3432918353);h=h<<13|h>>>19}
   let a=h>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+let toastTimer=0;
+function toast(msg){const e=$('toast');e.textContent=msg;e.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.opacity=0,1800)}
+function wsend(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+const online=()=>!!(ws&&ws.readyState===1);
+const hex=c=>'#'+((c||0xffffff)>>>0).toString(16).padStart(6,'0');
 
-async function start(){
-  lobby=clean($('inLobby').value);
-  myName=($('inName').value.trim()||'Player'+Math.floor(Math.random()*90+10)).slice(0,12);
-  if(!lobby){$('msg').textContent='សូមបញ្ចូល Lobby ID (a-z, 0-9, -)';return}
-  try{history.replaceState(null,'','#'+lobby)}catch(e){}
-  myColor=cfg.color;saveCfg();
-  const r=rng(lobby);me.x=(r()-.5)*6;me.z=(r()-.5)*6;
-  $('lobby').style.display='none';$('room').style.display='flex';
-  $('rLobby').textContent=lobby;$('hLobby').textContent=lobby;
-  renderList();
-  connect();
+// ================= language / UI =================
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=T(e.dataset.ph));
+  $('hint').textContent=T('hint');
+  for(const id of ['lang','lang2'])$(id).value=lang;
+  buildHotbar();buildMenuUi();buildEmoUi();renderList();updateHud();
 }
-function enterForest(){
-  const r=rng(lobby);r();r();
-  if(!scene||sceneLobby!==lobby){initScene(r);sceneLobby=lobby}
-  playing=true;
-  $('room').style.display='none';$('hud').style.display='flex';$('hint').style.display='block';$('cross').style.display='block';
-  $('chatBar').style.display='flex';$('chatLog').style.display='block';
-  applyCfg();
-  if(!loopStarted){loopStarted=true;requestAnimationFrame(loop)}
-  sendPresence(true);sync(lastPeers);
+function setLang(v){if(!I18N[v])return;lang=v;saveCfg();applyLang()}
+for(const id of ['lang','lang2']){const s=$(id);LANGS.forEach(([c,n])=>{const o=document.createElement('option');o.value=c;o.textContent=n;s.append(o)});s.onchange=e=>setLang(e.target.value)}
+
+function buildHotbar(){
+  const hb=$('hotbar');hb.textContent='';
+  ITEM_ICONS.forEach((ic,i)=>{const b=document.createElement('button');b.type='button';b.className='slot'+(me.held===i?' on':'');b.title=T('it')[i];b.textContent=ic;const sm=document.createElement('small');sm.textContent=i+1;b.append(sm);b.onclick=()=>equip(i);hb.append(b)});
 }
-function backToRoom(){
-  playing=false;
-  if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock();
-  $('hud').style.display='none';$('hint').style.display='none';$('cross').style.display='none';
-  $('chatBar').style.display='none';$('chatLog').style.display='none';$('stkPanel').classList.add('d-none');$('emoPanel').classList.add('d-none');
-  $('room').style.display='flex';
-  sendPresence(true);renderList();
+function buildMenuUi(){
+  const m=$('buildMenu');m.textContent='';
+  [['cabin','🏠','bCabin'],['wall','🧱','bWall'],['floor','🟫','bFloor']].forEach(([k,ic,nm])=>{
+    const b=document.createElement('button');b.type='button';b.className='btn btn-sm '+(buildSel===k?'btn-warning':'btn-outline-light');
+    b.textContent=ic+' '+T(nm)+' 🪵'+COST[k];b.onclick=()=>{buildSel=k;buildMenuUi()};m.append(b)});
+  const r=document.createElement('button');r.type='button';r.className='btn btn-sm btn-outline-info';r.textContent='🔄 '+T('rotate');r.onclick=()=>{buildRot=(buildRot+1)&3};m.append(r);
+  const p=document.createElement('button');p.type='button';p.className='btn btn-sm btn-success';p.textContent='✔ '+T('place');p.onclick=placeStruct;m.append(p);
 }
-function leaveLobby(){
-  playing=false;
-  closing=true;if(ws){const w=ws;ws=null;try{w.close()}catch(e){}}room=null;peersMap.clear();Object.keys(pcs).forEach(closePC);micOff();$('chatLog').textContent='';
-  lastPeers=[];
-  for(const o of others.values())scene&&scene.remove(o.mesh);
-  others.clear();
-  $('room').style.display='none';$('lobby').style.display='flex';
+function buildEmoUi(){
+  const p=$('emoPanel');p.textContent='';
+  EMO_ICONS.forEach((ic,i)=>{const b=document.createElement('button');b.type='button';b.textContent=ic+' '+T('em')[i];b.onclick=()=>setEmote(i+1);p.append(b)});
+}
+function updateHud(){
+  $('woodB').textContent='🪵 '+inv.wood;
+  const t=worldT(),day=t<world.day;
+  const hrs=day?6+12*t/world.day:(18+12*(t-world.day)/world.night)%24;
+  const hh=Math.floor(hrs),mm=Math.floor((hrs-hh)*60);
+  const s=(day?'☀ ':'🌙 ')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+  if(s!==lastClock){lastClock=s;$('clock').textContent=s}
+  nightNow=!day;
+  $('btnSleep').classList.toggle('d-none',day);
 }
 function renderList(){
   const arr=[{n:myName,c:myColor,g:playing,me:true}];
@@ -185,60 +244,318 @@ function renderList(){
     const ul=$(id);ul.textContent='';
     for(const a of arr){
       const li=document.createElement('li');li.className='d-flex align-items-center gap-2 py-1';
-      const dot=document.createElement('span');dot.className='dot';dot.style.background='#'+a.c.toString(16).padStart(6,'0');
-      const nm=document.createElement('span');nm.textContent=a.n+(a.me?' (អ្នក)':'');
-      const b=document.createElement('span');b.className='badge ms-auto '+(a.g?'text-bg-success':'text-bg-secondary');b.textContent=a.g?'ក្នុងព្រៃ':'ក្នុង lobby';
+      const dot=document.createElement('span');dot.className='dot';dot.style.background=hex(a.c);
+      const nm=document.createElement('span');nm.textContent=a.n+(a.me?' ('+T('you')+')':'');
+      const b=document.createElement('span');b.className='badge ms-auto '+(a.g?'text-bg-success':'text-bg-secondary');b.textContent=a.g?T('inForest'):T('inLobby');
       li.append(dot,nm,b);ul.append(li);
     }
   }
 }
-function applyCfg(){
-  if(camera){camera.fov=cfg.fov;camera.updateProjectionMatrix()}
-  if(scene&&scene.fog)scene.fog.far=cfg.dist;
+function note(t){$('rNote').textContent=t}
+const show=(id,v)=>{$(id).style.display=v};
+function setPlayUi(on){
+  show('hud',on?'flex':'none');show('topR',on?'flex':'none');show('hotbar',on?'flex':'none');show('chatBtn',on?'flex':'none');
+  show('actBtn',on?'flex':'none');show('jumpBtn',on?'flex':'none');show('cross',on?'block':'none');show('hint',on?'block':'none');
+  if(!on){closeChat();$('emoPanel').classList.add('d-none');show('buildMenu','none')}
+  else{setTimeout(()=>{if(playing)show('hint','none')},15000)}
 }
-function openSet(){
-  $('sSens').value=cfg.sens;$('sFov').value=cfg.fov;$('sDist').value=cfg.dist;
-  $('settings').style.display='flex';
+
+// ================= home / room flow =================
+{const sw=$('sw');COLORS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='sw'+(c===cfg.color?' on':'');b.style.background=hex(c);b.onclick=()=>{cfg.color=c;[...sw.children].forEach(x=>x.classList.toggle('on',x===b));saveCfg()};sw.append(b)})}
+$('inName').value=String(cfg.name||'').slice(0,12);
+$('inLobby').value=clean(location.hash.slice(1));
+$('btnJoin').onclick=start;
+$('btnCreate').onclick=()=>{$('inLobby').value='forest-'+rid();start()};
+$('inLobby').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+$('btnSet1').onclick=$('btnSet2').onclick=$('btnSet3').onclick=openSet;$('btnSetClose').onclick=closeSet;
+$('btnEnter').onclick=enterForest;$('btnLeave').onclick=leaveLobby;$('btnBack').onclick=backToRoom;
+$('hCount').onclick=()=>$('hpWrap').classList.toggle('d-none');
+for(const [id,k] of [['sSens','sens'],['sFov','fov'],['sDist','dist']])$(id).oninput=e=>{cfg[k]=+e.target.value;applyCfg();saveCfg()};
+function openSet(){$('sSens').value=cfg.sens;$('sFov').value=cfg.fov;$('sDist').value=cfg.dist;show('settings','flex')}
+function closeSet(){show('settings','none')}
+function applyCfg(){if(camera){camera.fov=cfg.fov;camera.updateProjectionMatrix()}if(scene&&scene.fog)scene.fog.far=cfg.dist}
+async function copyTxt(btn,txt,label){try{await navigator.clipboard.writeText(txt);btn.textContent=T('copied')}catch(e){btn.textContent=txt}setTimeout(()=>btn.textContent=label(),1800)}
+$('btnCopy2').onclick=()=>copyTxt($('btnCopy2'),location.href,()=>T('copyLink'));
+$('btnCopyId').onclick=()=>copyTxt($('btnCopyId'),lobby,()=>T('copyId'));
+$('btnCopy').onclick=()=>copyTxt($('btnCopy'),location.href,()=>'📋');
+
+function start(){
+  lobby=clean($('inLobby').value);
+  myName=($('inName').value.trim()||'Player'+Math.floor(Math.random()*90+10)).slice(0,12);
+  if(!lobby){$('msg').textContent=T('needLobby');return}
+  try{history.replaceState(null,'','#'+lobby)}catch(e){}
+  myColor=cfg.color;saveCfg();
+  const r=rng(lobby);me.x=(r()-.5)*6;me.z=(r()-.5)*6;
+  show('lobby','none');show('room','flex');
+  $('rLobby').textContent=lobby;$('hLobby').textContent=lobby;
+  worldData.felled.clear();worldData.structs.clear();
+  renderList();connect();
 }
-function closeSet(){$('settings').style.display='none'}
+function enterForest(){
+  if(!scene||sceneLobby!==lobby){initScene(rng(lobby));sceneLobby=lobby}
+  playing=true;
+  show('room','none');setPlayUi(true);applyCfg();equip(me.held);
+  if(!loopStarted){loopStarted=true;requestAnimationFrame(loop)}
+  sendPresence(true);sync(lastPeers);
+}
+function backToRoom(){
+  playing=false;
+  if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock();
+  clearEmote();setPlayUi(false);show('room','flex');sendPresence(true);renderList();
+}
+function leaveLobby(){
+  playing=false;
+  closing=true;if(ws){const w=ws;ws=null;try{w.close()}catch(e){}}
+  peersMap.clear();Object.keys(pcs).forEach(closePC);micOff();$('chatLog').textContent='';
+  lastPeers=[];
+  for(const o of others.values())scene&&scene.remove(o.mesh);
+  others.clear();
+  show('room','none');show('lobby','flex');
+}
+
+// ================= network =================
+const WS_URL=''; // empty = same host as this page; or e.g. 'wss://name.onrender.com'
+function connect(){
+  closing=false;let sock;
+  try{sock=new WebSocket(WS_URL||((location.protocol==='https:'?'wss://':'ws://')+location.host))}catch(e){note(T('serverFail'));return}
+  ws=sock;
+  sock.onopen=()=>{retry=0;note('');sock.send(JSON.stringify({t:'join',lobby,n:myName,c:myColor}));sendPresence(true)};
+  sock.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data)}catch(_){return}
+    switch(m.t){
+      case 'me':
+        myId=m.id;world.t=m.w;world.at=performance.now();world.day=m.day||1200;world.night=m.night||300;
+        for(const i of m.felled||[]){worldData.felled.add(i);if(scene)fellTree(i,true)}
+        for(const s of m.structs||[]){worldData.structs.set(s.id,s);if(scene)addStruct(s,true)}
+        break;
+      case 'list':peersMap=new Map(m.peers.map(p=>[p.id,p]));push();if(micStream)for(const p of m.peers)getPC(p.id);break;
+      case 's':{const isNew=!peersMap.has(m.id);const p=peersMap.get(m.id)||{};Object.assign(p,m);peersMap.set(m.id,p);push();if(isNew&&micStream)getPC(m.id);break}
+      case 'bye':peersMap.delete(m.id);closePC(m.id);push();break;
+      case 'chat':onChat(m,'chat');break;
+      case 'stk':onChat(m,'stk');break;
+      case 'sig':onSig(m.from,m.data);break;
+      case 'tree':onTree(m);break;
+      case 'build':worldData.structs.set(m.s.id,m.s);if(scene)addStruct(m.s,false);break;
+      case 'time':world.t=m.w;world.at=performance.now();break;
+      case 'sleepinfo':{const e2=$('sleepInfo');if(m.n>0){e2.textContent='😴 '+m.n+'/'+m.of;e2.classList.remove('d-none')}else e2.classList.add('d-none');break}
+      case 'wake':if(me.emote===7){me.emote=0;sendPresence(true)}toast(T('wake'));break;
+      case 'full':note(T('full'));break;
+    }
+  };
+  sock.onclose=()=>{
+    if(ws!==sock)return;
+    peersMap.clear();push();Object.keys(pcs).forEach(closePC);
+    if(closing)return;
+    note(T('retry'));
+    setTimeout(()=>{if(!closing&&ws===sock)connect()},Math.min(1000*2**retry++,10000));
+  };
+}
+function push(){sync([...peersMap.values()].map(p=>({peer:p.id,isMe:false,kind:'viewer',presence:p})))}
+function sync(peers){
+  lastPeers=peers;
+  const seen=new Set();
+  for(const p of peers){
+    if(p.isMe||p.kind!=='viewer')continue;
+    const d=p.presence||{};if(typeof d.x!=='number')continue;
+    if(!d.g||!scene)continue;
+    const id=String(p.peer);seen.add(id);
+    let o=others.get(id);
+    if(!o){
+      o={mesh:makeAvatar(String(d.n||'?').slice(0,12),typeof d.c==='number'?d.c:0xffffff,d.a|0),swc:d.sw|0,w:d.w|0};
+      o.mesh.position.set(d.x,0,d.z);setHeld(o.mesh,o.w);others.set(id,o);
+    }
+    o.tx=d.x;o.tz=d.z;o.ty=d.ry||0;o.ey=+d.y||0;o.em=d.e|0;
+    if((d.w|0)!==o.w){o.w=d.w|0;setHeld(o.mesh,o.w)}
+    if((d.sw|0)!==o.swc){o.swc=d.sw|0;o.mesh.userData.sw=0}
+  }
+  for(const [k,o] of others)if(!seen.has(k)){scene.remove(o.mesh);others.delete(k)}
+  renderList();
+}
+let lastSent=0,lastKey='';
+function sendPresence(force){
+  if(!online())return;const now=performance.now();
+  if(!force&&now-lastSent<100)return;
+  const key=[me.x.toFixed(2),me.z.toFixed(2),me.yaw.toFixed(2),playing,me.y.toFixed(2),me.emote,me.held,me.swing].join();
+  if(!force&&key===lastKey)return;
+  lastKey=key;lastSent=now;
+  wsend({t:'p',x:+me.x.toFixed(2),z:+me.z.toFixed(2),ry:+me.yaw.toFixed(2),n:myName,c:myColor,g:playing,a:cfg.a,y:+me.y.toFixed(2),e:me.emote|0,w:me.held,sw:me.swing});
+}
+
+// ================= scene =================
+const GEO={trunk:null,c1:null,c2:null};
+const M={};
+function tmpObjs(){return {m:new THREE.Matrix4(),q:new THREE.Quaternion(),p:new THREE.Vector3(),s:new THREE.Vector3(),zero:new THREE.Matrix4().makeScale(0,0,0)}}
+const TMP=tmpObjs();
+const AXZ=new THREE.Vector3(0,0,1),QI=new THREE.Quaternion();
+function setTreeMatrix(i,wob){
+  const tr=trees[i],k=tr.k,{m,q,p,s,zero}=TMP;
+  if(tr.dead){
+    m.compose(p.set(tr.x,.3*k,tr.z),QI,s.set(k,.25*k,k));forest.trunk.setMatrixAt(i,m);
+    forest.l1.setMatrixAt(i,zero);forest.l2.setMatrixAt(i,zero);
+  }else{
+    q.setFromAxisAngle(AXZ,wob||0);s.set(k,k,k);
+    m.compose(p.set(tr.x,1.2*k,tr.z),q,s);forest.trunk.setMatrixAt(i,m);
+    m.compose(p.set(tr.x,3.4*k,tr.z),q,s);forest.l1.setMatrixAt(i,m);
+    m.compose(p.set(tr.x,5.2*k,tr.z),q,s);forest.l2.setMatrixAt(i,m);
+  }
+  forest.trunk.instanceMatrix.needsUpdate=forest.l1.instanceMatrix.needsUpdate=forest.l2.instanceMatrix.needsUpdate=true;
+}
+function fellTree(i,instant){
+  const tr=trees[i];if(!tr||tr.dead)return;tr.dead=true;
+  setTreeMatrix(i,0);
+  if(instant)return;
+  const g=new THREE.Group(),k=tr.k;g.position.set(tr.x,0,tr.z);
+  for(const [geo,mt,y] of [[GEO.trunk,M.trunk,1.2],[GEO.c1,M.l1,3.4],[GEO.c2,M.l2,5.2]]){const mesh=new THREE.Mesh(geo,mt);mesh.position.y=y*k;mesh.scale.setScalar(k);g.add(mesh)}
+  scene.add(g);const ang=(i*2.399)%6.283;
+  falling.push({g,t:0,ax:new THREE.Vector3(Math.sin(ang),0,-Math.cos(ang))});
+}
+function onTree(m){
+  if(m.dead){worldData.felled.add(m.i);if(scene)fellTree(m.i,false)}
+  else wobble.set(m.i,.25);
+  if(m.dead&&(m.by===myId)){inv.wood+=4;updateHud();toast('+4 🪵')}
+  else if(!m.dead&&m.by===myId)wobble.set(m.i,.3);
+}
+// ----- structures -----
+function rot90(x,z,r){const c=[1,0,-1,0][r&3],s=[0,1,0,-1][r&3];return [x*c+z*s,-x*s+z*c]}
+function structMesh(k){
+  const g=new THREE.Group(),cols=[];
+  const box=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);g.add(m);return m};
+  if(k==='cabin'){
+    box(6.3,.12,6.3,0x9c7a4c,0,.06,0);
+    const wc=0xb5854b;
+    box(6.3,2.6,.3,wc,0,1.3,3);box(.3,2.6,6,wc,-3,1.3,0);box(.3,2.6,6,wc,3,1.3,0);
+    box(2.2,2.6,.3,wc,-1.9,1.3,-3);box(2.2,2.6,.3,wc,1.9,1.3,-3);box(1.6,.6,.3,wc,0,2.3,-3);
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(5.2,2.4,4),mat(0x7a2f1d));roof.rotation.y=Math.PI/4;roof.position.y=3.8;g.add(roof);
+    cols.push([-3,2.85,3,3.15],[-3.15,-3,-2.85,3],[2.85,-3,3.15,3],[-3,-3.15,-.8,-2.85],[.8,-3.15,3,-2.85]);
+  }else if(k==='wall'){box(3,2.4,.3,0xb5854b,0,1.2,0);cols.push([-1.5,-.15,1.5,.15])}
+  else if(k==='floor'){box(3,.12,3,0x9c7a4c,0,.06,0)}
+  else if(k==='fire'){
+    for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.9,6),mat(0x5a3a1a));l.rotation.z=Math.PI/2;l.rotation.y=i*Math.PI/3;l.position.y=.1;g.add(l)}
+    const fl=new THREE.Mesh(new THREE.ConeGeometry(.28,.8,8),new THREE.MeshBasicMaterial({color:0xff9a1f}));fl.position.y=.5;g.add(fl);g.userData.flame=fl;
+    cols.push([-.45,-.45,.45,.45]);
+  }
+  return {g,cols};
+}
+function addStruct(s,silent){
+  if(structs.some(x=>x.id===s.id))return;
+  const {g,cols}=structMesh(s.k);
+  g.position.set(s.x,0,s.z);g.rotation.y=s.r*Math.PI/2;scene.add(g);
+  const w=[];
+  for(const c of cols){const [ax,az]=rot90(c[0],c[1],s.r),[bx,bz]=rot90(c[2],c[3],s.r);const cc=[Math.min(ax,bx)+s.x,Math.min(az,bz)+s.z,Math.max(ax,bx)+s.x,Math.max(az,bz)+s.z];colliders.push(cc);w.push(cc)}
+  structs.push({id:s.id,k:s.k,x:s.x,z:s.z,g});
+  if(!silent&&s.by===myId)toast(T('built'));
+}
+function blocked(nx,nz){
+  for(const tr of trees){if(tr.dead)continue;const dx=nx-tr.x,dz=nz-tr.z;if(dx*dx+dz*dz<(tr.r+.35)**2)return true}
+  for(const c of colliders)if(nx>c[0]-.35&&nx<c[2]+.35&&nz>c[1]-.35&&nz<c[3]+.35)return true;
+  return false;
+}
+function placeStruct(){
+  if(me.held!==7)return;
+  const cost=COST[buildSel];
+  if(inv.wood<cost){toast(T('needWood')+' 🪵'+cost);return}
+  const [x,z]=ghostPos();
+  inv.wood-=cost;updateHud();
+  if(online())wsend({t:'build',k:buildSel,x,z,r:buildRot});
+  else addStruct({id:'l'+Date.now(),k:buildSel,x,z,r:buildRot,by:myId},false);
+}
+function lightFire(){
+  if(inv.wood<COST.fire){toast(T('needWood')+' 🪵'+COST.fire);return}
+  const x=me.x-Math.sin(me.yaw)*1.6,z=me.z-Math.cos(me.yaw)*1.6;
+  inv.wood-=COST.fire;updateHud();
+  if(online())wsend({t:'build',k:'fire',x,z,r:0});
+  else addStruct({id:'l'+Date.now(),k:'fire',x,z,r:0,by:myId},false);
+}
+function ghostPos(){const x=me.x-Math.sin(me.yaw)*4,z=me.z-Math.cos(me.yaw)*4;return [Math.round(x/1.5)*1.5,Math.round(z/1.5)*1.5]}
 
 function initScene(r){
   const cv=$('game');
   renderer=renderer||new THREE.WebGLRenderer({canvas:cv,antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  renderer.setSize(innerWidth,innerHeight);
-  trees=[];others.clear();scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x9fd3e6);
-  scene.fog=new THREE.Fog(0x9fd3e6,15,cfg.dist);
-  camera=new THREE.PerspectiveCamera(cfg.fov,innerWidth/innerHeight,.1,200);
-  scene.add(new THREE.HemisphereLight(0xdff3ff,0x2e5a2e,.9));
-  const sun=new THREE.DirectionalLight(0xfff2cc,.8);sun.position.set(30,50,20);scene.add(sun);
-  const ground=new THREE.Mesh(new THREE.CircleGeometry(150,48),new THREE.MeshLambertMaterial({color:0x3f8f4a}));
-  ground.rotation.x=-Math.PI/2;scene.add(ground);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+  trees=[];structs=[];colliders=[];falling=[];wobble.clear();others.clear();lightPool=[];
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x9fd3e6);scene.fog=new THREE.Fog(0x9fd3e6,15,cfg.dist);
+  camera=new THREE.PerspectiveCamera(cfg.fov,innerWidth/innerHeight,.1,320);scene.add(camera);
+  hemi=new THREE.HemisphereLight(0xdff3ff,0x2e5a2e,.9);scene.add(hemi);
+  sunL=new THREE.DirectionalLight(0xfff2cc,.8);scene.add(sunL);
+  moonL=new THREE.DirectionalLight(0x8fa8ff,0);scene.add(moonL);
+  sunM=new THREE.Mesh(new THREE.SphereGeometry(8,16,12),new THREE.MeshBasicMaterial({color:0xfff3b0,fog:false}));scene.add(sunM);
+  moonM=new THREE.Mesh(new THREE.SphereGeometry(5,16,12),new THREE.MeshBasicMaterial({color:0xdfe8ff,fog:false}));scene.add(moonM);
+  {const n=500,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*6.283,v=Math.random()*.95+.05,rr=Math.sqrt(1-v*v);pos[i*3]=Math.cos(u)*rr*250;pos[i*3+1]=v*250;pos[i*3+2]=Math.sin(u)*rr*250}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+   stars=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));scene.add(stars)}
+  for(let i=0;i<6;i++){const l=new THREE.PointLight(0xffa040,0,16,1.6);scene.add(l);lightPool.push(l)}
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(150,48),new THREE.MeshLambertMaterial({color:0x3f8f4a}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+  GEO.trunk=new THREE.CylinderGeometry(.25,.35,2.4,6);GEO.c1=new THREE.ConeGeometry(1.8,3.4,7);GEO.c2=new THREE.ConeGeometry(1.3,2.8,7);
+  M.trunk=mat(0x6b4423);M.l1=mat(0x1f6b34);M.l2=mat(0x2a8a43);
   const N=380,R=100;
-  const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.25,.35,2.4,6),new THREE.MeshLambertMaterial({color:0x6b4423}),N);
-  const leaf1=new THREE.InstancedMesh(new THREE.ConeGeometry(1.8,3.4,7),new THREE.MeshLambertMaterial({color:0x1f6b34}),N);
-  const leaf2=new THREE.InstancedMesh(new THREE.ConeGeometry(1.3,2.8,7),new THREE.MeshLambertMaterial({color:0x2a8a43}),N);
-  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3();
-  for(let i=0;i<N;i++){
-    let x,z;do{const a=r()*6.283,d=4+Math.sqrt(r())*R;x=Math.cos(a)*d;z=Math.sin(a)*d}while(false);
-    const k=.8+r()*.9;trees.push({x,z,r:.6*k});
-    s.set(k,k,k);
-    m.compose(p.set(x,1.2*k,z),q,s);trunk.setMatrixAt(i,m);
-    m.compose(p.set(x,3.4*k,z),q,s);leaf1.setMatrixAt(i,m);
-    m.compose(p.set(x,5.2*k,z),q,s);leaf2.setMatrixAt(i,m);
-  }
-  scene.add(trunk,leaf1,leaf2);
-  const rockG=new THREE.DodecahedronGeometry(.7),rockM=new THREE.MeshLambertMaterial({color:0x8a8a8a});
+  forest={trunk:new THREE.InstancedMesh(GEO.trunk,M.trunk,N),l1:new THREE.InstancedMesh(GEO.c1,M.l1,N),l2:new THREE.InstancedMesh(GEO.c2,M.l2,N)};
+  for(let i=0;i<N;i++){const a=r()*6.283,d=4+Math.sqrt(r())*R,x=Math.cos(a)*d,z=Math.sin(a)*d,k=.8+r()*.9;trees.push({x,z,k,r:.6*k,dead:false});setTreeMatrix(i,0)}
+  scene.add(forest.trunk,forest.l1,forest.l2);
+  const rockG=new THREE.DodecahedronGeometry(.7),rockM=mat(0x8a8a8a);
   for(let i=0;i<40;i++){const a=r()*6.283,d=3+r()*R,rk=new THREE.Mesh(rockG,rockM);rk.position.set(Math.cos(a)*d,.3,Math.sin(a)*d);rk.scale.setScalar(.5+r());scene.add(rk)}
-  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+  vm=new THREE.Group();vm.position.set(.32,-.32,-.6);camera.add(vm);
+  // apply world state received from the server
+  for(const i of worldData.felled)fellTree(i,true);
+  for(const s of worldData.structs.values())addStruct(s,true);
+  ghost=null;ghostKind='';meAv=null;
+  addEventListener('resize',()=>{if(!renderer)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 }
 
+// ================= day / night =================
+const cNight=new THREE.Color(0x070b22),cDay=new THREE.Color(0x9fd3e6),cWarm=new THREE.Color(0xff8a50),cSky=new THREE.Color();
+const cSunDay=new THREE.Color(0xfff2cc),cSunWarm=new THREE.Color(0xffa060),cTmp=new THREE.Color();
+const vDir=new THREE.Vector3();
+function updateSky(t){
+  const day=t<world.day;
+  const ang=day?Math.PI*t/world.day:Math.PI+Math.PI*(t-world.day)/world.night;
+  const h=Math.sin(ang);vDir.set(Math.cos(ang),h,.3).normalize();
+  let f=Math.min(1,Math.max(0,h*2.2+.15));f=f*f*(3-2*f);curDayF=f;
+  const warm=Math.min(1,Math.max(0,1-Math.abs(h)/.35))*(h>-.25?.6:0);
+  cSky.copy(cNight).lerp(cDay,f).lerp(cWarm,warm);
+  scene.background.copy(cSky);scene.fog.color.copy(cSky);
+  hemi.intensity=.2+.75*f;
+  sunL.intensity=.85*f;sunL.color.copy(cSunDay).lerp(cSunWarm,warm);sunL.position.copy(vDir).multiplyScalar(60);
+  moonL.intensity=.3*Math.min(1,Math.max(0,-h*3));moonL.position.copy(vDir).multiplyScalar(-60);
+  const cp=camera.position;
+  sunM.position.copy(cp).addScaledVector(vDir,230);sunM.visible=h>-.15;
+  moonM.position.copy(cp).addScaledVector(vDir,-230);moonM.visible=h<.15;
+  stars.position.copy(cp);stars.material.opacity=Math.min(1,Math.max(0,1-f*1.8));
+}
+function updateLights(t){
+  const src=[],cp=camera.position;
+  if(me.held===6)src.push({x:me.x,y:1.7+me.y,z:me.z,i:1.5});
+  for(const o of others.values())if(o.w===6)src.push({x:o.mesh.position.x,y:1.7,z:o.mesh.position.z,i:1.5});
+  for(const s of structs)if(s.k==='fire')src.push({x:s.x,y:.9,z:s.z,i:2.4});
+  for(const q of src)q.d=(q.x-cp.x)**2+(q.z-cp.z)**2;
+  src.sort((a,b)=>a.d-b.d);
+  const scale=.3+.7*(1-curDayF);
+  lightPool.forEach((l,i)=>{const q=src[i];if(q){l.position.set(q.x,q.y,q.z);l.intensity=q.i*scale*(.9+.1*Math.sin(t*17+i*3)+.05*Math.random())}else l.intensity=0});
+  for(const s of structs){const fl=s.g.userData.flame;if(fl){fl.scale.set(1,.85+.25*Math.sin(t*14+s.x),1)}}
+}
+
+// ================= avatars =================
 const SKINS=[0xffdbb4,0xf1c27d,0xe0ac69,0xc68642,0x8d5524],HAIRS=[0x1b1b1b,0x4a2c14,0x7a4a21,0xc9a23c,0x8b1a1a,0x5a5a5a];
-const mat=c=>new THREE.MeshLambertMaterial({color:c});
+function makeItem(id){
+  const g=new THREE.Group();
+  const M2=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z||0);g.add(m);return m};
+  const C=(rt,rb,h,c,x,y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,8),mat(c));m.position.set(x,y,0);g.add(m);return m};
+  if(id===1){C(.025,.025,.2,0x5a3a1a,0,.05);M2(.24,.04,.06,0x888888,0,.16);M2(.07,.75,.02,0xdfe6ee,0,.55)}
+  else if(id===2){C(.025,.025,.14,0x3a2a1a,0,.02);M2(.05,.3,.015,0xdfe6ee,0,.23)}
+  else if(id===3){C(.03,.03,.9,0x7a4a21,0,.3);M2(.05,.22,.3,0x9aa5ad,0,.66,-.12)}
+  else if(id===4){C(.025,.025,1.9,0x8a5a2b,0,.4);const tip=new THREE.Mesh(new THREE.ConeGeometry(.06,.3,8),mat(0xdfe6ee));tip.position.y=1.5;g.add(tip)}
+  else if(id===5){M2(.05,.12,.03,0x777777,0,.04);M2(.045,.04,.03,0xff7a1a,0,.12)}
+  else if(id===6){C(.03,.035,.55,0x6b4423,0,.2);const fl=new THREE.Mesh(new THREE.ConeGeometry(.07,.2,8),new THREE.MeshBasicMaterial({color:0xffa030}));fl.position.y=.58;g.add(fl);g.userData.flame=fl}
+  else if(id===7){C(.03,.03,.6,0x7a4a21,0,.15);M2(.08,.14,.24,0x555555,0,.5)}
+  return g;
+}
+function setHeld(g,id){
+  const u=g.userData;u.held=id;u.flame=null;
+  while(u.hold.children.length)u.hold.remove(u.hold.children[0]);
+  if(id>0){const it=makeItem(id);u.hold.add(it);u.flame=it.userData.flame||null}
+}
 function makeAvatar(name,color,a){
   a=a|0;const skin=SKINS[Math.floor(a/10)%SKINS.length],hair=HAIRS[(a%10)%HAIRS.length];
-  const g=new THREE.Group(),u=g.userData;
+  const g=new THREE.Group(),u=g.userData;u.sw=-1;u.held=0;
   const body=new THREE.Group();g.add(body);u.body=body;
   const upper=new THREE.Group();upper.position.y=.8;body.add(upper);u.upper=upper;
   const box=(w,hh,d,c)=>new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),mat(c));
@@ -247,23 +564,25 @@ function makeAvatar(name,color,a){
   const torso=box(.54,.7,.3,color);torso.position.y=.35;upper.add(torso);
   u.armL=limb(upper,.16,.66,.18,color,-.36,.68);u.armR=limb(upper,.16,.66,.18,color,.36,.68);
   for(const arm of [u.armL,u.armR]){const hd=box(.15,.14,.17,skin);hd.position.y=-.72;arm.add(hd)}
+  u.hold=new THREE.Group();u.hold.position.set(0,-.72,-.08);u.hold.rotation.x=-Math.PI/2;u.armR.add(u.hold);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),mat(skin));head.position.y=.92;upper.add(head);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(.235,16,10,0,Math.PI*2,0,Math.PI*.55),mat(hair));cap.position.y=.93;cap.rotation.x=.3;upper.add(cap);
   for(const x of [-.08,.08]){const e=box(.05,.06,.03,0x222222);e.position.set(x,.94,-.22);upper.add(e)}
+  // name: plain outlined text, no background panel
   const c=document.createElement('canvas');c.width=256;c.height=64;const cx=c.getContext('2d');
-  cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(0,8,256,48);cx.fillStyle='#fff';cx.font='28px sans-serif';cx.textAlign='center';cx.fillText(name,128,42);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(2,.5,1);sp.position.y=2.35;
+  cx.font='bold 30px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';cx.lineWidth=6;cx.strokeStyle='rgba(0,0,0,.85)';cx.strokeText(name,128,32);cx.fillStyle='#fff';cx.fillText(name,128,32);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sp.scale.set(1.4,.35,1);sp.position.y=2.3;
   g.add(sp);scene.add(g);return g;
 }
-// em: 0 none, 1 wave, 2 dance, 3 clap, 4 cheer, 5 sit, 6 bow
 function animAv(g,speed,dt,em,air){
   const u=g.userData;if(!u.upper)return;
   u.tt=(u.tt||0)+dt;const tt=u.tt;
   const walking=speed>.4,run=speed>6.5;
   u.ph=(u.ph||0)+speed*dt*(run?1.6:2.2);
   const s=Math.sin(u.ph)*(run?1:.6)*Math.min(1,speed/3);
-  let lx=s,rx=-s,alx=-s,arx=s,alz=-.05,arz=.05,upX=walking?(run?-.25:-.08):0,upY=0,bodyY=0;
+  let lx=s,rx=-s,alx=-s,arx=s,alz=-.05,arz=.05,upX=walking?(run?-.25:-.08):0,upY=0,bodyY=0,bodyRX=0;
   if(!walking){alx=Math.sin(tt*1.5)*.04;arx=-alx;lx=rx=0}
+  if(u.held&&!em)arx=.5;
   if(air){lx=.6;rx=-.5;alx=-.4;arx=-.4;alz=-.9;arz=.9;upX=-.1}
   else if(!walking&&em){
     if(em===1){arz=2.5+Math.sin(tt*9)*.3;arx=0}
@@ -272,89 +591,137 @@ function animAv(g,speed,dt,em,air){
     else if(em===4){bodyY=Math.abs(Math.sin(tt*6))*.12;alz=-2.8;arz=2.8;alx=0;arx=0}
     else if(em===5){bodyY=-.62;lx=1.5;rx=1.5;alx=.35;arx=.35}
     else if(em===6){upX=-1;alx=.2;arx=.2}
+    else if(em===7){bodyRX=1.5;bodyY=.2;alx=0;arx=0;lx=rx=0}
   }
-  const d=Math.min(1,dt*14),sm=(o,k,v)=>{o[k]+=(v-o[k])*d};
+  const swinging=u.sw>=0;
+  if(swinging){
+    u.sw+=dt;const dur=SW_DUR[u.held]||.4,p=Math.min(1,u.sw/dur),sn=Math.sin(p*Math.PI);
+    if(u.held===4){arx=1.5;upX=-.5*sn;upY=.3*sn}
+    else if(u.held===2||u.held===5||u.held===0){arx=1.2+.3*sn;upX=-.3*sn}
+    else{const pp=p<.3?0:(p-.3)/.7;arx=2.7-2.4*pp*pp;upX=-.35*pp}
+    if(p>=1)u.sw=-1;
+  }
+  const d=Math.min(1,dt*(swinging?30:14)),sm=(o,k,v)=>{o[k]+=(v-o[k])*d};
   sm(u.legL.rotation,'x',lx);sm(u.legR.rotation,'x',rx);
   sm(u.armL.rotation,'x',alx);sm(u.armR.rotation,'x',arx);sm(u.armL.rotation,'z',alz);sm(u.armR.rotation,'z',arz);
-  sm(u.upper.rotation,'x',upX);sm(u.upper.rotation,'y',upY);sm(u.body.position,'y',bodyY);
+  sm(u.upper.rotation,'x',upX);sm(u.upper.rotation,'y',upY);sm(u.body.position,'y',bodyY);sm(u.body.rotation,'x',bodyRX);
   u.upper.scale.y=1+Math.sin(tt*2)*.015;
+  if(u.flame)u.flame.scale.set(1,.85+.3*Math.sin(tt*15),1);
 }
 function bubble(g,kind,text){
   const u=g.userData,c=document.createElement('canvas'),x=c.getContext('2d');let w,hh;
-  if(kind==='stk'){c.width=c.height=128;x.font='96px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,64,70);w=hh=1.3}
+  if(kind==='stk'){c.width=c.height=128;x.font='92px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,64,70);w=hh=.75}
   else{
     c.width=512;c.height=128;x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.roundRect?x.roundRect(4,4,504,100,24):x.rect(4,4,504,100);x.fill();
-    x.fillStyle='#111';x.font='34px sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.fillStyle='#111';x.font='36px sans-serif';x.textAlign='center';x.textBaseline='middle';
     const t=text.length>48?text.slice(0,47)+'…':text;
     if(t.length>24){x.fillText(t.slice(0,24),256,38);x.fillText(t.slice(24),256,74)}else x.fillText(t,256,54);
-    w=3.2;hh=.8;
+    w=1.9;hh=.48;
   }
   if(!u.bub){u.bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true}));g.add(u.bub)}
   if(u.bub.material.map)u.bub.material.map.dispose();
   u.bub.material.map=new THREE.CanvasTexture(c);u.bub.material.needsUpdate=true;
-  u.bub.scale.set(w,hh,1);u.bub.position.y=kind==='stk'?3.1:3;u.bub.visible=true;u.bubUntil=performance.now()+6000;
+  u.bub.scale.set(w,hh,1);u.bub.position.y=kind==='stk'?2.85:2.75;u.bub.visible=true;u.bubUntil=performance.now()+6000;
 }
 
-const WS_URL=''; // ទទេ = ប្រើ server ដែលបម្រើទំព័រនេះ; ឬដាក់ wss://ឈ្មោះ.onrender.com ប្រសិនបើទំព័រនៅកន្លែងផ្សេង
-let ws=null,peersMap=new Map(),retry=0,closing=false;
-function push(){sync([...peersMap.values()].map(p=>({peer:p.id,isMe:false,kind:'viewer',presence:p})))}
-function connect(){
-  closing=false;let sock;
-  try{sock=new WebSocket(WS_URL||((location.protocol==='https:'?'wss://':'ws://')+location.host))}catch(e){note('មិនអាចតភ្ជាប់ server');return}
-  ws=sock;room=sock;
-  sock.onopen=()=>{retry=0;note('');sock.send(JSON.stringify({t:'join',lobby,n:myName,c:myColor}));sendPresence(true)};
-  sock.onmessage=e=>{
-    let m;try{m=JSON.parse(e.data)}catch(_){return}
-    if(m.t==='me'){myId=m.id}
-    else if(m.t==='list'){peersMap=new Map(m.peers.map(p=>[p.id,p]));push();if(micStream)for(const p of m.peers)getPC(p.id)}
-    else if(m.t==='s'){const isNew=!peersMap.has(m.id);const p=peersMap.get(m.id)||{};Object.assign(p,m);peersMap.set(m.id,p);push();if(isNew&&micStream)getPC(m.id)}
-    else if(m.t==='bye'){peersMap.delete(m.id);closePC(m.id);push()}
-    else if(m.t==='chat')onChat(m,'chat')
-    else if(m.t==='stk')onChat(m,'stk')
-    else if(m.t==='sig')onSig(m.from,m.data)
-    else if(m.t==='full'){note('Lobby ពេញហើយ')}
-  };
-  sock.onclose=()=>{
-    if(ws!==sock)return;
-    peersMap.clear();push();Object.keys(pcs).forEach(closePC);
-    if(closing)return;
-    note('ការតភ្ជាប់ដាច់ កំពុងព្យាយាមម្ដងទៀត...');
-    setTimeout(()=>{if(!closing&&ws===sock)connect()},Math.min(1000*2**retry++,10000));
-  };
+// ================= chat (button + popup panel) =================
+const chatIn=$('chatIn');
+function openChat(){chatOpen=true;show('chatPanel','flex');unread=0;$('chatBadge').classList.add('d-none');const l=$('chatLog');l.scrollTop=l.scrollHeight;setTimeout(()=>chatIn.focus(),0)}
+function closeChat(){chatOpen=false;show('chatPanel','none');$('stkPanel').classList.add('d-none');chatIn.blur()}
+$('chatBtn').onclick=()=>chatOpen?closeChat():openChat();
+$('btnChatX').onclick=closeChat;
+function addChat(n,c,text,big){
+  const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');
+  b.textContent=n+': ';b.style.color=hex(c);s.textContent=text;if(big)s.className='big';
+  li.append(b,s);const ul=$('chatLog');ul.append(li);
+  while(ul.children.length>50)ul.firstChild.remove();
+  ul.scrollTop=ul.scrollHeight;
+  if(!chatOpen){unread++;const bd=$('chatBadge');bd.textContent=unread>9?'9+':unread;bd.classList.remove('d-none')}
 }
-function note(t){$('rNote').textContent=t}
-function sync(peers){
-  lastPeers=peers;
-  const seen=new Set();
-  for(const p of peers){
-    if(p.isMe||p.kind!=='viewer')continue;
-    const d=p.presence||{};if(typeof d.x!=='number')continue;
-    if(!d.g||!scene)continue;
-    seen.add(p.peer);
-    let o=others.get(p.peer);
-    if(!o){const nm=String(d.n||'?').slice(0,12);o={mesh:makeAvatar(nm,typeof d.c==='number'?d.c:0xffffff,d.a|0),tx:d.x,tz:d.z,ty:d.ry||0};o.mesh.position.set(d.x,0,d.z);others.set(p.peer,o)}
-    o.tx=d.x;o.tz=d.z;o.ty=d.ry||0;o.ey=+d.y||0;o.em=d.e|0;
-  }
-  for(const [k,o] of others)if(!seen.has(k)){scene.remove(o.mesh);others.delete(k)}
-  renderList();
+function onChat(m,kind){
+  const av=m.id===myId?meAv:(others.get(String(m.id))||{}).mesh;
+  addChat(m.n,m.c,kind==='stk'?m.s:m.text,kind==='stk');
+  if(av)bubble(av,kind,kind==='stk'?m.s:m.text);
 }
-let lastSent=0,lastKey='';
-function sendPresence(force){
-  if(!room)return;const now=performance.now();
-  if(!force&&now-lastSent<100)return;
-  const key=[me.x.toFixed(2),me.z.toFixed(2),me.yaw.toFixed(2),playing,me.y.toFixed(2),me.emote].join();
-  if(!force&&key===lastKey)return;
-  lastKey=key;lastSent=now;
-  if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'p',x:+me.x.toFixed(2),z:+me.z.toFixed(2),ry:+me.yaw.toFixed(2),n:myName,c:myColor,g:playing,a:cfg.a|0,y:+me.y.toFixed(2),e:me.emote|0}));
-}
+function sendChat(){const text=chatIn.value.trim();if(!text)return;wsend({t:'chat',text});chatIn.value=''}
+STICKERS.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{wsend({t:'stk',s});$('stkPanel').classList.add('d-none')};$('stkPanel').append(b)});
+$('btnStk').onclick=()=>$('stkPanel').classList.toggle('d-none');
+$('btnSend').onclick=sendChat;
+chatIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape')closeChat()});
+chatIn.addEventListener('keyup',e=>e.stopPropagation());
+chatIn.addEventListener('focus',()=>{for(const k in keys)keys[k]=false});
+// tap anywhere outside the message panel (or emote panel) closes it
+document.addEventListener('pointerdown',e=>{
+  if(chatOpen&&!e.target.closest('#chatPanel,#chatBtn'))closeChat();
+  if(!$('emoPanel').classList.contains('d-none')&&!e.target.closest('#emoPanel,#btnEmo'))$('emoPanel').classList.add('d-none');
+},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.closest('#hud,#hotbar,#buildMenu,#emoPanel,#topR,#actBtn,#jumpBtn'))b.blur()});
 
-addEventListener('keydown',e=>{keys[e.code]=true});
+// ================= items, emotes, actions =================
+function equip(i){
+  me.held=i;buildHotbar();
+  show('buildMenu',playing&&i===7?'flex':'none');
+  if(vm){while(vm.children.length)vm.remove(vm.children[0]);if(i>0){const it=makeItem(i);vm.add(it);vm.userData.flame=it.userData.flame||null}else vm.userData.flame=null}
+  if(meAv)setHeld(meAv,i);
+  sendPresence(true);
+}
+function setEmote(id){me.emote=me.emote===id?0:id;if(me.emote)third=true;sendPresence(true);$('emoPanel').classList.add('d-none')}
+function clearEmote(){if(me.emote){if(me.emote===7)wsend({t:'sleep',on:false});me.emote=0;sendPresence(true)}}
+function toggleSleep(){
+  if(!nightNow){toast(T('nightOnly'));return}
+  if(me.emote===7){me.emote=0;wsend({t:'sleep',on:false})}
+  else{me.emote=7;third=true;wsend({t:'sleep',on:true})}
+  sendPresence(true);
+}
+function jump(){if(me.y<=.001){me.vy=6.5;clearEmote()}}
+function doAction(){
+  if(!playing)return;
+  if(me.held===7){placeStruct();return}
+  if(me.held===5){lightFire();return}
+  const now=performance.now();if(now<swingLock)return;
+  clearEmote();
+  const dur=SW_DUR[me.held]||.4;swingLock=now+dur*1000;
+  me.swing++;vmSw=0;if(meAv)meAv.userData.sw=0;
+  setTimeout(hitTest,dur*500);
+  sendPresence(true);
+}
+let axeWarn=0;
+function hitTest(){
+  const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),reach=me.held===4?3.6:2.8;
+  let best=-1,bd=1e9;
+  for(let i=0;i<trees.length;i++){const tr=trees[i];if(tr.dead)continue;const dx=tr.x-me.x,dz=tr.z-me.z,d=Math.hypot(dx,dz);if(d<reach+tr.r&&d<bd&&(dx*fx+dz*fz)/Math.max(d,.01)>.4){bd=d;best=i}}
+  if(best<0)return;
+  if(me.held!==3){if(performance.now()>axeWarn){axeWarn=performance.now()+3000;toast(T('needAxe'))}return}
+  if(online())wsend({t:'chop',i:best});
+  else{const tr=trees[best];tr.hp=(tr.hp||5)-1;if(tr.hp<=0)onTree({i:best,dead:true,by:myId});else onTree({i:best,hp:tr.hp,by:myId})}
+}
+$('btnEmo').onclick=()=>$('emoPanel').classList.toggle('d-none');
+$('btnCam').onclick=()=>{third=!third};
+$('btnSleep').onclick=toggleSleep;
+$('actBtn').onclick=doAction;$('jumpBtn').onclick=jump;
+
+addEventListener('keydown',e=>{
+  if(!playing||document.activeElement===chatIn)return;
+  keys[e.code]=true;
+  if(e.code==='Space'||e.code==='Tab')e.preventDefault();
+  if(e.code==='Enter'){e.preventDefault();openChat()}
+  else if(e.code==='KeyV')third=!third;
+  else if(e.code==='KeyG')$('emoPanel').classList.toggle('d-none');
+  else if(e.code==='KeyF')doAction();
+  else if(e.code==='KeyZ')toggleSleep();
+  else if(e.code==='KeyR'&&me.held===7)buildRot=(buildRot+1)&3;
+  else{const m=/^Digit([1-8])$/.exec(e.code);if(m)equip(+m[1]-1)}
+});
 addEventListener('keyup',e=>{keys[e.code]=false});
-const cv=$('game');
+
+// ---- mouse / touch look ----
+const cv=$('game');let pd=null;
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')pd={x:e.clientX,y:e.clientY,t:performance.now()}});
 cv.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch')return;
   if(e.buttons||document.pointerLockElement===cv){me.yaw-=e.movementX*.003*cfg.sens;me.pitch=Math.max(-1.2,Math.min(1.2,me.pitch-e.movementY*.003*cfg.sens))}
 });
+cv.addEventListener('pointerup',e=>{if(pd&&e.pointerType!=='touch'&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)<6&&performance.now()-pd.t<350)doAction();pd=null});
 cv.addEventListener('dblclick',()=>{cv.requestPointerLock&&cv.requestPointerLock()});
 cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
   if(t.clientX<innerWidth/2&&joy.id===null){joy={id:t.identifier,sx:t.clientX,sy:t.clientY,dx:0,dy:0}}
@@ -365,45 +732,8 @@ cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){
 const endT=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id)joy={id:null,sx:0,sy:0,dx:0,dy:0};if(t.identifier===look.id)look={id:null,lx:0,ly:0}}};
 cv.addEventListener('touchend',endT);cv.addEventListener('touchcancel',endT);
 
-$('btnCopy').onclick=async()=>{
-  const url=location.href;
-  try{await navigator.clipboard.writeText(url);$('btnCopy').textContent='✓ បានចម្លង'}catch(e){$('btnCopy').textContent='Lobby: '+lobby}
-  setTimeout(()=>$('btnCopy').textContent='ចម្លងតំណ',1800);
-};
-
-// ---------- chat / stickers ----------
-const STICKERS=['😀','😂','😍','😎','😭','😡','👍','👏','🙏','❤️','🔥','🎉','😴','🤔','👋','🌲','🐒','🦋','🥭','🍜'];
-let myId='',meAv=null,third=false,micStream=null;const pcs={};
-const chatIn=$('chatIn');
-function addChat(n,c,text,big){
-  const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');
-  b.textContent=n+': ';b.style.color='#'+((c||0xffffff)>>>0).toString(16).padStart(6,'0');
-  s.textContent=text;if(big)s.className='big';
-  li.append(b,s);const ul=$('chatLog');ul.append(li);
-  while(ul.children.length>8)ul.firstChild.remove();
-  setTimeout(()=>li.remove(),15000);
-}
-function onChat(m,kind){
-  const av=m.id===myId?meAv:(others.get(String(m.id))||{}).mesh;
-  addChat(m.n,m.c,kind==='stk'?m.s:m.text,kind==='stk');
-  if(av)bubble(av,kind,kind==='stk'?m.s:m.text);
-}
-function wsend(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-function sendChat(){const text=chatIn.value.trim();if(!text)return;wsend({t:'chat',text});chatIn.value=''}
-STICKERS.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{wsend({t:'stk',s});$('stkPanel').classList.add('d-none')};$('stkPanel').append(b)});
-$('btnStk').onclick=()=>$('stkPanel').classList.toggle('d-none');
-$('btnSend').onclick=sendChat;
-chatIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){sendChat();chatIn.blur()}else if(e.key==='Escape')chatIn.blur()});
-chatIn.addEventListener('keyup',e=>e.stopPropagation());
-chatIn.addEventListener('focus',()=>{for(const k in keys)keys[k]=false});
-addEventListener('keydown',e=>{
-  if(!playing||document.activeElement===chatIn)return;
-  if(e.code==='Enter'&&$('settings').style.display!=='flex'){e.preventDefault();chatIn.focus()}
-  else if(e.code==='KeyV')third=!third;
-});
-$('btnCam').onclick=()=>{third=!third};
-// ---------- voice chat (WebRTC, signalling through the server) ----------
-const ICE=[{urls:'stun:stun.l.google.com:19302'}]; // បើបណ្ដាញខ្លះមិនភ្ជាប់ ត្រូវបន្ថែម TURN server នៅទីនេះ
+// ================= voice chat (WebRTC, signalling via server) =================
+const ICE=[{urls:'stun:stun.l.google.com:19302'}]; // add a TURN server here if some networks cannot connect
 function sendSig(to,data){wsend({t:'sig',to,data})}
 function attachMic(o){
   const track=micStream.getAudioTracks()[0];
@@ -440,30 +770,20 @@ function micOff(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micSt
 async function toggleMic(){
   if(micStream){micOff();return}
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
-  catch(e){micStream=null;addChat('⚠️',0xf1c40f,'មិនអាចបើកមីក្រូបាន (ត្រូវការ https និងអនុញ្ញាតមីក្រូ)');return}
+  catch(e){micStream=null;toast(T('micFail'));return}
   micUi(true);
   for(const o of Object.values(pcs))attachMic(o);
   for(const id of peersMap.keys())getPC(id);
 }
 $('btnMic').onclick=toggleMic;
-// ---------- emotes / jump ----------
-const EMOTES=[[1,'👋','ស្វាគមន៍'],[2,'💃','រាំ'],[3,'👏','ទះដៃ'],[4,'🙌','ហ៊ោ'],[5,'🧘','អង្គុយ'],[6,'🙇','ឱនគោរព']];
-function setEmote(id){me.emote=me.emote===id?0:id;if(me.emote)third=true;sendPresence(true);$('emoPanel').classList.add('d-none')}
-EMOTES.forEach(([id,ic,nm])=>{const b=document.createElement('button');b.type='button';b.textContent=id+' '+ic+' '+nm;b.onclick=()=>setEmote(id);$('emoPanel').append(b)});
-$('btnEmo').onclick=()=>{$('stkPanel').classList.add('d-none');$('emoPanel').classList.toggle('d-none')};
-$('btnStk').addEventListener('click',()=>$('emoPanel').classList.add('d-none'));
-$('btnJump').onclick=()=>{if(me.y<=.001){me.vy=6.5;if(me.emote){me.emote=0;sendPresence(true)}}};
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.closest('#hud,#chatBar,#emoPanel,#stkPanel'))b.blur()});
-addEventListener('keydown',e=>{
-  if(!playing||document.activeElement===chatIn)return;
-  if(e.code==='Space')e.preventDefault();
-  const m=/^Digit([1-6])$/.exec(e.code);if(m)setEmote(+m[1]);
-});
-let last=performance.now(),t=0;
+
+// ================= main loop =================
+let last=performance.now(),t=0,clockT=0;
 function loop(now){
   requestAnimationFrame(loop);
   if(!playing){last=now;return}
   const dt=Math.min((now-last)/1000,.1);last=now;t+=dt;
+  // --- movement ---
   let f=0,s=0;
   if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;
   if(keys.KeyD)s+=1;if(keys.KeyA)s-=1;
@@ -473,15 +793,18 @@ function loop(now){
   const sp=(keys.ShiftLeft||keys.ShiftRight?9:5)*dt;
   const sn=Math.sin(me.yaw),cs=Math.cos(me.yaw);
   let nx=me.x+(-sn*f+cs*s)*sp,nz=me.z+(-cs*f-sn*s)*sp;
-  const lim=140,d=Math.hypot(nx,nz);if(d>lim){nx*=lim/d;nz*=lim/d}
-  let hit=false;for(const tr of trees){const dx=nx-tr.x,dz=nz-tr.z;if(dx*dx+dz*dz<(tr.r+.35)**2){hit=true;break}}
-  if(!hit){me.x=nx;me.z=nz}
+  const lim=140,dd=Math.hypot(nx,nz);if(dd>lim){nx*=lim/dd;nz*=lim/dd}
+  const inside=blocked(me.x,me.z);
+  if(inside||!blocked(nx,nz)){me.x=nx;me.z=nz}
+  else if(!blocked(nx,me.z))me.x=nx;
+  else if(!blocked(me.x,nz))me.z=nz;
   const moving=len>.05;
-  if(keys.Space&&document.activeElement!==chatIn&&me.y<=.001){me.vy=6.5;if(me.emote){me.emote=0;sendPresence(true)}}
+  if(keys.Space&&me.y<=.001)jump();
   me.vy-=18*dt;me.y+=me.vy*dt;if(me.y<=0){me.y=0;me.vy=0}
-  if(moving&&me.emote){me.emote=0;sendPresence(true)}
+  if(moving&&me.emote)clearEmote();
+  // --- camera / own avatar ---
   if(third){
-    if(!meAv||meAv.parent!==scene)meAv=makeAvatar(myName,myColor,cfg.a);
+    if(!meAv||meAv.parent!==scene){meAv=makeAvatar(myName,myColor,cfg.a);setHeld(meAv,me.held)}
     const cp=Math.cos(me.pitch),sp2=Math.sin(me.pitch);
     camera.position.set(me.x+Math.sin(me.yaw)*cp*3.5,Math.max(.4,1.5+me.y-sp2*3.5),me.z+Math.cos(me.yaw)*cp*3.5);
     meAv.visible=true;meAv.position.set(me.x,me.y,me.z);meAv.rotation.y=me.yaw;animAv(meAv,moving?sp/dt:0,dt,me.emote,me.y>.08);
@@ -491,16 +814,50 @@ function loop(now){
   }
   camera.rotation.set(me.pitch,me.yaw,0,'YXZ');
   if(meAv&&meAv.userData.bub&&meAv.userData.bub.visible&&performance.now()>meAv.userData.bubUntil)meAv.userData.bub.visible=false;
+  // --- first-person held item ---
+  vm.visible=!third&&me.held>0&&me.emote!==7;
+  if(vm.visible){
+    let rx=-1.0,pz=0;
+    if(vmSw>=0){vmSw+=dt;const dur=SW_DUR[me.held]||.4,p=Math.min(1,vmSw/dur);
+      if(me.held===4||me.held===2){const sn2=Math.sin(p*Math.PI);rx=-1.0-.4*sn2;pz=-.5*sn2}
+      else rx=p<.3?-1+1.8*(p/.3):.8-2.7*((p-.3)/.7);
+      if(p>=1)vmSw=-1}
+    vm.rotation.set(rx,.25,0);vm.position.set(.32,-.32,-.6+pz);
+    if(vm.userData.flame)vm.userData.flame.scale.set(1,.85+.3*Math.sin(t*15),1);
+  }
+  // --- others ---
   for(const o of others.values()){
     const m=o.mesh,px=m.position.x,pz=m.position.z,k=Math.min(1,dt*10);
-    m.position.x+=(o.tx-px)*k;m.position.z+=(o.tz-pz)*k;
+    m.position.x+=(o.tx-px)*k;m.position.z+=(o.tz-pz)*k;m.position.y+=((o.ey||0)-m.position.y)*k;
     let dy=o.ty-m.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));m.rotation.y+=dy*k;
-    m.position.y+=((o.ey||0)-m.position.y)*k;animAv(m,Math.hypot(m.position.x-px,m.position.z-pz)/Math.max(dt,.001),dt,o.em|0,m.position.y>.08);
+    animAv(m,Math.hypot(m.position.x-px,m.position.z-pz)/Math.max(dt,.001),dt,o.em|0,m.position.y>.08);
     const u=m.userData;if(u.bub&&u.bub.visible&&performance.now()>u.bubUntil)u.bub.visible=false;
   }
+  // --- world ---
+  const wt=worldT();updateSky(wt);updateLights(t);
+  clockT+=dt;if(clockT>.5){clockT=0;updateHud()}
+  $('veil').style.opacity=me.emote===7?.55:0;
+  for(let i=falling.length-1;i>=0;i--){
+    const fl=falling[i];fl.t+=dt;
+    fl.g.quaternion.setFromAxisAngle(fl.ax,Math.min(Math.PI/2,3*fl.t*fl.t));
+    if(fl.t>2.5){scene.remove(fl.g);falling.splice(i,1)}
+  }
+  for(const [i,a] of wobble){
+    const na=a*.9;
+    if(na<.01){wobble.delete(i);setTreeMatrix(i,0)}else{wobble.set(i,na);setTreeMatrix(i,Math.sin(t*40)*na)}
+  }
+  // --- build ghost ---
+  if(me.held===7){
+    if(!ghost||ghostKind!==buildSel){if(ghost)scene.remove(ghost);ghost=structMesh(buildSel).g;ghost.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=.5}});scene.add(ghost);ghostKind=buildSel}
+    const [gx,gz]=ghostPos();ghost.position.set(gx,0,gz);ghost.rotation.y=buildRot*Math.PI/2;ghost.visible=true;
+  }else if(ghost)ghost.visible=false;
   sendPresence(false);
   renderer.render(scene,camera);
 }
+
+// ================= init =================
+applyLang();
+show('lobby','flex');
 })();
 </script>
 </body>
